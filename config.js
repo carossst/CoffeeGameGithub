@@ -44,7 +44,7 @@
   window.WT_CONFIG = {
 
     // Product version (UI display, logs)
-    version: "3.17.0",
+    version: "3.18.0",
 
     // Storage schema version (localStorage).
     // Change ONLY if you accept a migration/wipe.
@@ -590,6 +590,9 @@
     },
 
     // Share
+    // One extra free game for sharing, once per device (same as the rules quiz).
+    shareBonus: { enabled: true, bonusRuns: 1, premiumOnly: false },
+
     share: {
       referralParam: "ref",
       enabled: true,
@@ -901,8 +904,10 @@
       roadLessonsTemplate: "{done}/{total} lessons",
       roadFree: "Free",
       roadFirstLessonFree: "First lesson free",
-      offerLine: "The Beginner level and the first lesson of the next two are free. All lessons, exams and your certificate come with Full access.",
+      offerLine: "All lessons, exams and your final certificate.",
       offerCta: "See Full access",
+      offerCtaPriceTemplate: "Unlock all 3 levels · ${amount}",
+      firstOffer: "When you open the offer, ${early} for {minutes} min, then ${standard}.",
       title: "Brew or False",
       tagline: "**Think you know coffee? Prove it.**",
       subtitle: "A fast true-or-false coffee game.\nQuestions about drinks, brewing, beans, and myths.",
@@ -1482,7 +1487,22 @@
       shareTitle: "Challenge a friend"
     },
 
+    shareBonus: {
+      title: "One game on the house",
+      body: "Share Brew or False with a friend and get one more free game. Just this once.",
+      ctaShare: "Share & play",
+      ctaHome: "Share & get one free game",
+      ctaLater: "Not now",
+      toastUnlocked: "One free game unlocked.",
+      toastAlready: "Already claimed.",
+      toastShareFailed: "Couldn't share. Try again."
+    },
+
     paywall: {
+      // Opened from the levels page (same as the rules quiz).
+      pathHeadline: "Finish all 3 levels.",
+      pathLine: "The Beginner level and the first lesson of the next two are free. Full access opens every lesson, the exams and the certificate.",
+      payOnceLine: "Pay once. No subscription.",
       // Default headline
       headline: "See how far your coffee knowledge really goes.",
 

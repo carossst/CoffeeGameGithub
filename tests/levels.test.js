@@ -178,7 +178,7 @@ describe("levels page", () => {
 });
 
 describe("levels home", () => {
-  function home(progress, premium) {
+  function home(progress, premium, runs) {
     const win = load([
       "config.js",
       "levels-logic.js",
@@ -192,7 +192,8 @@ describe("levels home", () => {
       wording: win.WT_WORDING,
       storage: {
         isPremium: () => premium === true,
-        getRunsBalance: () => 2
+        getRunsBalance: () => 2,
+        getCounters: () => ({ runCompletes: runs || 0, runStarts: runs || 0 })
       },
       _nav: {},
       _runtime: { contentItems: items, contentTotal: items.length }
@@ -205,7 +206,9 @@ describe("levels home", () => {
     expect(html.match(/wt-btn--primary/g)).toHaveLength(1);
     expect(html).toContain('popovertarget="wt-more"');
     expect(html).toContain('data-levels-query="start=duel"');
-    expect(html).toContain('data-levels-query="start=daily"');
+    // The daily five waits for a first finished game.
+    expect(html).not.toContain('data-levels-query="start=daily"');
+    expect(home(null, false, 1)).toContain('data-levels-query="start=daily"');
     expect(html).toContain('data-action="start-run"');
     expect(html.match(/class="wt-road__item/g)).toHaveLength(3);
   });

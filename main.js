@@ -681,6 +681,7 @@
           try {
             if (new URLSearchParams(window.location.search).get("wt-open") === "paywall" &&
                 !(storage && typeof storage.isPremium === "function" && storage.isPremium())) {
+              if (ui._runtime) ui._runtime.paywallFromLevels = true;
               ui.setState(window.WT_ENUMS.UI_STATES.PAYWALL);
               window.history.replaceState(null, "", window.location.pathname);
             }

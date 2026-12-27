@@ -168,7 +168,8 @@
         firstRunFramingSeen: false,
         premiumFirstRunFramingSeen: false,
         secretChestHintSolved: false,
-        secretChestWelcomeShown: false
+        secretChestWelcomeShown: false,
+        shareBonusGranted: false
       },
 
       // House Ad (post-completion) — persisted state
@@ -449,7 +450,11 @@
     // This prevents drift and makes config changes (e.g., 3 -> 2 free runs) behave predictably.
     if (!isPrem) {
       const used = clampNonNegativeInt(this.data?.counters?.runStarts);
-      r.balance = Math.max(0, freeRunsCfg - used);
+      // The one-time share bonus adds to the allowance, so a reload keeps it.
+      const bonus = this.data.uiDeviceFlags?.shareBonusGranted === true
+        ? clampNonNegativeInt(cfg?.shareBonus?.bonusRuns ?? 1)
+        : 0;
+      r.balance = Math.max(0, freeRunsCfg + bonus - used);
     }
 
     if (!Number.isFinite(r.limitReachedCount)) r.limitReachedCount = 0;
@@ -919,6 +924,23 @@
     this.setStatsSharingSnoozeUntilRunCompletes(runs + 1);
   };
 
+
+  StorageManager.prototype.hasShareBonusGranted = function () {
+    return this._readUiDeviceFlag("shareBonusGranted");
+  };
+
+  // One extra free game, once per device.
+  StorageManager.prototype.grantShareBonus = function () {
+    if (!this.data?.runs) return { ok: false, reason: "NO_DATA" };
+    if (this.hasShareBonusGranted()) return { ok: false, reason: "ALREADY" };
+    if (!this.data.uiDeviceFlags) this.data.uiDeviceFlags = deepCopy(this.defaultData.uiDeviceFlags);
+    this.data.uiDeviceFlags.shareBonusGranted = true;
+    this.data.runs.balance =
+      clampNonNegativeInt(this.data.runs.balance) +
+      clampNonNegativeInt(this.config?.shareBonus?.bonusRuns ?? 1);
+    this._save();
+    return { ok: true, reason: "GRANTED", balance: this.data.runs.balance };
+  };
 
   StorageManager.prototype.getRunsBalance = function () {
     return clampNonNegativeInt(this.data?.runs?.balance);
