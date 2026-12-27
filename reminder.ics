@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Brew or False//Daily reminder//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:daily-five@breworfalse.com
+DTSTAMP:20261217T000000Z
+DTSTART:20261217T090000
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:Today's 5 - Brew or False
+DESCRIPTION:Five coffee questions in one minute\, free. Change the time
+  in your calendar if you like. https://breworfalse.com/levels/?start=daily
+URL:https://breworfalse.com/levels/?start=daily
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Today's 5 - Brew or False
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

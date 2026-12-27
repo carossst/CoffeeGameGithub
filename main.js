@@ -676,6 +676,15 @@
           ui.render();
 
           window.__WT_APP_BOOTED__ = true;
+
+          // The levels page sends players here to unlock Full access.
+          try {
+            if (new URLSearchParams(window.location.search).get("wt-open") === "paywall" &&
+                !(storage && typeof storage.isPremium === "function" && storage.isPremium())) {
+              ui.setState(window.WT_ENUMS.UI_STATES.PAYWALL);
+              window.history.replaceState(null, "", window.location.pathname);
+            }
+          } catch (_) { /* silent */ }
           Logger.log(`Content loaded: ${items.length} items`);
         })
         .catch((error) => {

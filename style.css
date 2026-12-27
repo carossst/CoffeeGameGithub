@@ -4755,3 +4755,696 @@ body.wt-state--playing .wt-container:not([data-wt-bonus="fall"]) .wt-choices .wt
     display: none !important;
   }
 }
+
+/* ============================================
+   LEVELS PAGE (/levels/) — from Word Traps
+   ============================================ */
+.wt-lv-level {
+  border: 1px solid rgb(var(--border));
+  border-radius: var(--r-card);
+  padding: var(--gap-3);
+  margin-bottom: var(--gap-3);
+  background: rgb(var(--surface));
+}
+
+.wt-lv-level--locked,
+.wt-lv-level--soon {
+  background: rgb(var(--surface-muted));
+}
+
+.wt-lv-level-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wt-lv-level .wt-h2 {
+  margin: 0;
+}
+
+.wt-lv-name {
+  font-weight: 500;
+  color: rgb(var(--text-muted));
+}
+
+.wt-lv-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wt-lv-pill {
+  font-size: 0.8em;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--border));
+  color: rgb(var(--text-strong));
+}
+
+.wt-lv-pill--passed,
+.wt-lv-pill--free {
+  background: rgb(var(--success) / 0.12);
+  border-color: rgb(var(--success) / 0.4);
+  color: rgb(var(--success-dark));
+}
+
+.wt-lv-pill--premium {
+  background: rgb(var(--primary) / 0.12);
+  border-color: rgb(var(--primary) / 0.4);
+  color: rgb(var(--primary-dark));
+}
+
+.wt-lv-meta {
+  margin: 6px 0 0;
+}
+
+.wt-lv-actions {
+  margin-top: var(--gap-3);
+  flex-wrap: wrap;
+}
+
+.wt-lv-play-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wt-lv-progress {
+  margin: 0;
+}
+
+.wt-lv-pair {
+  margin: var(--gap-3) 0;
+  padding: var(--gap-3);
+  border-radius: var(--r-card);
+  background: rgb(var(--surface-muted));
+  text-align: center;
+}
+
+.wt-lv-term {
+  font-size: 1.5em;
+  font-weight: 800;
+  color: rgb(var(--text-strong));
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.wt-lv-usage {
+  margin: 4px 0;
+  font-style: italic;
+}
+
+.wt-lv-example {
+  margin: 4px 0;
+  font-size: 0.95em;
+  font-style: italic;
+  color: rgb(var(--text-muted));
+}
+
+.wt-lv-lang {
+  display: inline-block;
+  font-size: 0.5em;
+  font-weight: 700;
+  vertical-align: middle;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--border));
+  color: rgb(var(--text-muted));
+}
+
+.wt-lv-question {
+  text-align: center;
+  font-weight: 700;
+}
+
+.wt-lv-answers {
+  justify-content: center;
+}
+
+.wt-choice--same:disabled,
+.wt-choice--diff:disabled {
+  opacity: 0.55;
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+
+.wt-lv-feedback {
+  margin-top: var(--gap-3);
+  padding: var(--gap-3);
+  border-radius: var(--r-card);
+  border: 1px solid rgb(var(--border));
+}
+
+.wt-lv-feedback--right {
+  background: rgb(var(--success) / 0.10);
+  border-color: rgb(var(--success) / 0.4);
+}
+
+.wt-lv-feedback--wrong {
+  background: rgb(var(--danger) / 0.08);
+  border-color: rgb(var(--danger) / 0.4);
+}
+
+.wt-lv-verdict {
+  font-weight: 800;
+  margin-top: 0;
+}
+
+.wt-lv-score {
+  font-size: 2em;
+  font-weight: 800;
+  color: rgb(var(--text-strong));
+  margin: 8px 0;
+}
+
+.wt-lv-review li {
+  margin-bottom: 6px;
+}
+
+.wt-lv-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0 var(--gap-3);
+  padding: 10px 12px;
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--border));
+  background: rgb(var(--surface));
+  color: rgb(var(--text-strong));
+}
+
+.wt-lv-cert {
+  text-align: center;
+  padding: 32px 24px;
+  margin-bottom: var(--gap-3);
+  border: 3px double rgb(var(--primary-dark));
+  border-radius: 12px;
+  background: rgb(var(--surface));
+  color: rgb(var(--text-strong));
+}
+
+.wt-lv-cert-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.8em;
+  margin: 0;
+}
+
+.wt-lv-cert-title {
+  font-size: 2em;
+  margin: 8px 0 16px;
+}
+
+.wt-lv-cert-name {
+  font-size: 1.6em;
+  font-weight: 700;
+  min-height: 1.2em;
+  margin: 8px 0;
+}
+
+.wt-lv-cert-level {
+  font-size: 1.3em;
+  font-weight: 800;
+  color: rgb(var(--primary-dark));
+}
+
+.wt-lv-cert-by {
+  font-weight: 700;
+  margin-top: 20px;
+}
+
+.wt-lv-cert-disclaimer {
+  font-size: 0.8em;
+}
+
+.wt-lv-footnote {
+  margin-top: var(--gap-3);
+  font-size: 0.9em;
+}
+
+@media print {
+  body.wt-page--levels {
+    background: #fff;
+  }
+
+  body.wt-page--levels .wt-lv-noprint {
+    display: none !important;
+  }
+
+  body.wt-page--levels .wt-card {
+    border: 0;
+    box-shadow: none;
+  }
+
+  body.wt-page--levels .wt-lv-cert {
+    break-inside: avoid;
+  }
+}
+
+/* ============================================
+   Levels home (landing led by the A1 to C1 road; same layout as the Pickleball Rules Quiz)
+   ============================================ */
+.wt-home-title {
+  margin: 12px 0 var(--space-6);
+  font-size: var(--wt-title-size);
+  line-height: 1.15;
+  text-align: center;
+  color: rgb(var(--text));
+}
+
+.wt-card--levels-home .wt-home-lead {
+  margin: 0 auto var(--space-14);
+  max-width: 34em;
+  text-align: center;
+}
+
+.wt-road {
+  list-style: none;
+  margin: var(--space-18) 0 var(--space-8);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-8);
+  position: relative;
+}
+
+.wt-road::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: rgb(var(--border));
+}
+
+.wt-road__item {
+  position: relative;
+}
+
+.wt-road__step {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-2) var(--space-6);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: rgb(var(--text));
+  cursor: pointer;
+  text-align: center;
+}
+
+.wt-road__mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: var(--fs-sm);
+  background: rgb(var(--surface));
+  border: 3px solid rgb(var(--border));
+  color: rgb(var(--text) / 0.6);
+  position: relative;
+  z-index: 1;
+}
+
+.wt-road__name {
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+}
+
+.wt-road__status {
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: rgb(var(--text-muted));
+}
+
+.wt-road__item.is-current .wt-road__mark {
+  border-color: rgb(var(--primary));
+  background: rgb(var(--primary));
+  color: rgb(255 255 255);
+  box-shadow: 0 0 0 6px rgb(var(--primary) / 0.18);
+}
+
+.wt-road__item.is-passed .wt-road__mark {
+  border-color: rgb(var(--success));
+  background: rgb(var(--success));
+  color: rgb(255 255 255);
+}
+
+.wt-road__item.is-passed .wt-road__status {
+  color: rgb(var(--success-dark));
+  font-weight: 700;
+}
+
+.wt-road__item.is-locked:not(.is-current) .wt-road__mark {
+  background: rgb(var(--surface-muted));
+}
+
+.wt-road__step:focus-visible .wt-road__mark {
+  outline: 3px solid rgb(var(--primary));
+  outline-offset: 3px;
+}
+
+/* Phones: five columns are too narrow for the level names, so the road runs down. */
+@media (max-width: 560px) {
+  .wt-road {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wt-road::before {
+    top: 20px;
+    bottom: 20px;
+    left: 19px;
+    right: auto;
+    width: 3px;
+    height: auto;
+  }
+
+  .wt-road__step {
+    flex-direction: row;
+    gap: var(--space-14);
+    padding: 0;
+    text-align: left;
+  }
+
+  .wt-road__mark {
+    flex: 0 0 auto;
+  }
+
+  .wt-road__name {
+    flex: 1 1 auto;
+    font-size: var(--fs-sm);
+  }
+
+  .wt-road__status {
+    flex: 0 1 auto;
+    text-align: right;
+  }
+}
+
+.wt-card--levels-home .wt-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.wt-card--levels-home .wt-actions .wt-btn--primary {
+  width: 100%;
+}
+
+.wt-home-next {
+  margin: var(--space-8) 0 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: rgb(var(--text-muted));
+}
+
+.wt-road-offer {
+  margin: var(--space-4) 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: rgb(var(--text-muted));
+}
+
+.wt-home-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wt-road__item.is-current .wt-road__mark {
+    animation: wt-road-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes wt-road-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 6px rgb(var(--primary) / 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgb(var(--primary) / 0.08);
+  }
+}
+
+.wt-text-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--text));
+  font: inherit;
+  line-height: 1.4;
+  min-height: 44px;
+  padding: var(--space-10) var(--space-8);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.wt-text-action:hover {
+  color: rgb(var(--text-strong));
+}
+
+.wt-text-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.wt-road-offer .wt-text-action {
+  min-height: 36px;
+  padding: 0 var(--space-8);
+  font-size: var(--fs-sm);
+}
+
+
+/* v3.9.2: a levels session shows the card only (the intro comes back on the list and the result). */
+body.wt-lv-in-session .wt-lv-intro,
+body.wt-lv-daily-done .wt-lv-intro,
+body.wt-lv-in-session .wt-lv-footnote {
+  display: none;
+}
+
+/* The levels root only takes focus to move screen readers; no box around the whole card. */
+#wt-levels-app:focus {
+  outline: none;
+}
+
+
+/* ============================================
+   Today's 5 card
+   The daily game is a card on the home again, with the series of days
+   (one missed day per week keeps it) and a calendar reminder.
+============================================ */
+.wt-daily-card {
+  margin: 14px 0 6px;
+  padding: 12px 14px;
+  border: 1px solid rgb(var(--border));
+  border-left: 4px solid rgb(var(--primary));
+  border-radius: var(--r-card);
+  background: rgb(var(--surface));
+  text-align: left;
+}
+
+.wt-daily-card.is-done {
+  border-left-color: rgb(var(--success));
+}
+
+.wt-daily-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wt-daily-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: rgb(var(--text-strong));
+}
+
+.wt-daily-card__streak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgb(var(--primary) / 0.14);
+  color: rgb(var(--primary-dark));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-daily-card.is-done .wt-daily-card__streak {
+  background: rgb(var(--success) / 0.14);
+  color: rgb(var(--success-dark));
+}
+
+.wt-daily-card__line {
+  margin: 4px 0 8px;
+  font-size: 0.95rem;
+  color: rgb(var(--text-muted));
+}
+
+.wt-daily-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.wt-daily-card__cta {
+  min-height: 44px;
+}
+
+.wt-daily-card__remind {
+  font-size: 0.95rem;
+}
+
+.wt-daily-card__note {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: rgb(var(--text-muted));
+}
+
+.wt-lv-outcomes {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+
+.wt-lv-cell {
+  display: grid;
+  place-items: center;
+  width: min(2.35rem, 12vw);
+  aspect-ratio: 1;
+  border-radius: 0.55rem;
+  border: 2px solid currentColor;
+  font-weight: 800;
+  font-size: 1.35rem;
+}
+
+.wt-lv-cell--right {
+  background: rgb(var(--success) / 0.1);
+  color: rgb(var(--success-dark));
+}
+
+.wt-lv-cell--wrong {
+  background: rgb(var(--danger) / 0.1);
+  color: rgb(var(--danger-dark));
+}
+
+/* --danger-dark is too dark on the night surface (2.5:1) */
+@media (prefers-color-scheme: dark) {
+  .wt-lv-cell--wrong {
+    color: rgb(252 165 165);
+  }
+}
+
+.wt-lv-result .wt-daily-card__remind {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.wt-lv-copy-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+.wt-lv-streak {
+  margin: 4px 0;
+  font-weight: 700;
+  color: rgb(var(--primary-dark));
+}
+
+/* Home: one button, the rest in a sheet (v3.17.0). */
+.wt-card--levels-home .wt-home-main { min-height: 72px; font-size: 1.2rem; }
+.wt-card--levels-home .wt-home-title { text-wrap: balance; }
+.wt-home-cheer { margin: 8px 0 0; font-weight: 800; text-align: center; }
+.wt-home-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 6px 0 14px; }
+.wt-home-dots span { width: 12px; height: 12px; border: 2px solid rgb(var(--primary-dark)); border-radius: 50%; }
+.wt-home-dots span.is-done { background: rgb(var(--primary-dark)); }
+.wt-more-toggle {
+  display: block; min-height: 48px; margin: 18px auto 0; padding: 0 20px;
+  border: 0; background: none; color: inherit; font: inherit; font-weight: 700;
+  text-decoration: underline; cursor: pointer;
+}
+.wt-more {
+  position: fixed; inset: auto 0 0; box-sizing: border-box;
+  width: min(100%, 480px); max-height: 85vh; max-height: 85dvh; margin: 0 auto;
+  padding: 8px 16px 24px; overflow-y: auto; overscroll-behavior: contain;
+  border: 0; border-radius: 20px 20px 0 0; background: rgb(var(--surface)); color: rgb(var(--text-strong));
+  box-shadow: 0 -12px 40px rgb(var(--shadow-color) / 25%);
+}
+.wt-more::backdrop { background: rgb(var(--shadow-color) / 45%); }
+.wt-more__head {
+  position: sticky; top: -8px; z-index: 1; display: flex;
+  align-items: center; justify-content: space-between; background: rgb(var(--surface));
+}
+.wt-more__head h2 { margin: 8px 0; font-size: 1.15rem; }
+.wt-more__close { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.8rem; cursor: pointer; }
+.wt-more .wt-quick { width: 100%; margin-bottom: 10px; }
+.wt-social-btn {
+  display: block; width: 100%; min-height: 56px; margin-bottom: 10px; padding: 8px 12px;
+  border: 1px solid rgb(var(--border)); border-radius: var(--r-btn); background: rgb(var(--surface-muted));
+  color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+}
+.wt-social-btn small { display: block; font-weight: 400; }
+@supports not selector(:popover-open) {
+  .wt-more { position: static; max-height: none; box-shadow: none; }
+  .wt-more-toggle, .wt-more__close { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wt-more:popover-open { animation: wt-sheet-up .22s ease-out; }
+}
+@keyframes wt-sheet-up { from { transform: translateY(40px); opacity: 0; } }
+
+/* Coffee levels (v3.17.0). */
+.wt-lv-lessons summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.wt-lv-lessons ol { list-style: none; margin: 0 0 var(--gap-3); padding: 0; }
+.wt-lv-lesson {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; box-sizing: border-box;
+  width: 100%; min-height: 48px; margin-bottom: 8px; padding: 8px 12px; text-align: left;
+  border: 1px solid rgb(var(--border)); border-radius: var(--r-btn); background: rgb(var(--surface));
+  color: rgb(var(--text)); font: inherit; text-decoration: none; cursor: pointer;
+}
+.wt-lv-lesson.is-passed { border-color: rgb(var(--success) / 0.65); }
+.wt-lv-lesson.is-locked, .wt-lv-lesson:disabled { opacity: 0.65; }
+.wt-lv-lesson__status { font-size: var(--fs-xs); text-align: right; }
+.wt-lv-badges { list-style: none; margin: var(--gap-3) 0; padding: 0; }
+.wt-lv-badges li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(var(--border)); }
+.wt-lv-badges li.is-earned span { font-weight: 800; color: rgb(var(--success-dark)); }
+.wt-road--3 .wt-road__mark { font-size: 1rem; }
