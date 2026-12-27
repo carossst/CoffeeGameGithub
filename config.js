@@ -1503,6 +1503,7 @@
       trustTitle: "Simple unlock",
 
       valueBullets: [
+        "**All 3 levels**, their exams and your certificate",
         "**All 200 coffee questions**",
         "**Explanations after every answer**",
         "**Mistakes Mode** to fix what you missed",
