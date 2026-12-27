@@ -3,6 +3,7 @@
   "defaults": { "minWordCount": 300 },
   "staticPages": [
     { "path": "/", "lastmod": "2026-09-19" },
+    { "path": "/levels/", "lastmod": "2026-12-27" },
     { "path": "/privacy.html", "lastmod": "2026-09-19" },
     { "path": "/terms.html", "lastmod": "2026-05-07" },
     { "path": "/press.html", "lastmod": "2026-09-19" }

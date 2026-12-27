@@ -1528,6 +1528,17 @@ void function () {
           if (typeof self.startSecretBonusRun === "function") self.startSecretBonusRun();
           break;
 
+        case "open-levels": {
+          // Lessons, exams, today's 5, friend challenge and badges live on /levels/.
+          const levelsUrl = String(self.config?.levelsPath?.pageUrl || "").trim();
+          if (!levelsUrl) break;
+          // The tapped home button says which lesson or screen to open.
+          const source = self._lastActionEl;
+          const query = source ? String(source.getAttribute("data-levels-query") || "").trim() : "";
+          window.location.href = /^[a-z0-9=&-]+$/i.test(query) ? `${levelsUrl}?${query}` : levelsUrl;
+          break;
+        }
+
         case "start-run": {
           const ready = !!(self._runtime && Number(self._runtime.contentTotal) > 0);
           if (!ready) {
@@ -1970,6 +1981,7 @@ void function () {
         const action = String(btn.getAttribute("data-action") || "").trim();
         if (!action) return false;
         e.preventDefault();
+        self._lastActionEl = btn;
         dispatchAction(action);
         return true;
       };
@@ -2711,6 +2723,10 @@ void function () {
       return;
     }
     if (window.WT_CONFIG?.debug?.enabled) console.log("[WT Debug] openModal called, title=", title);
+    // The home sheet sits above everything: close it so the dialog shows.
+    try {
+      document.querySelector("#wt-more:popover-open")?.hidePopover();
+    } catch (_) { /* silent */ }
     // A11Y: store last focused element to restore on close
     try {
       if (this._runtime) this._runtime._lastFocusBeforeModal = document.activeElement || null;
@@ -7081,6 +7097,190 @@ void function () {
     }, delayMs);
   };
 
+  // Lessons passed since the home page was last shown. The cheer stays for this
+  // visit, even if the page is drawn again.
+  let homeCheer = null;
+  function newLessonsSinceLastVisit(done) {
+    if (homeCheer && homeCheer.done === done) return homeCheer.gained;
+    let before = done;
+    try {
+      const key = "bf-home-lessons-seen";
+      const saved = window.localStorage.getItem(key);
+      if (saved !== null) before = Number(saved) || 0;
+      window.localStorage.setItem(key, String(done));
+    } catch (_) { /* silent */ }
+    homeCheer = { done, gained: Math.max(0, done - before) };
+    return homeCheer.gained;
+  }
+
+  // Levels-first home (v3.17.0, same layout as the Pickleball Rules Quiz): one main
+  // button, one dot per lesson of the current level, everything else in a sheet.
+  function renderLevelsHome(ui, ctx) {
+    const cfg = ui.config || {};
+    const api = window.WT_Levels;
+    if (!cfg.levelsPath?.enabled || !api || typeof api.homeModel !== "function") return "";
+    const landing = ui.wording?.landing || {};
+    const tx = (k) => String(landing[k] || "").trim();
+    const lvNames = ui.wording?.levelsPath?.levelName || {};
+    const levelName = (l) => String(lvNames[l] || l);
+    const { premium, runCompletes } = ctx;
+    const items = Array.isArray(ui._runtime?.contentItems) ? ui._runtime.contentItems : [];
+    const ready = items.length > 0;
+    const S = api.settings(cfg);
+    let progress = null;
+    try {
+      progress = JSON.parse(window.localStorage.getItem(S.progressStorageKey) || "null");
+    } catch (_) { progress = null; }
+    progress = api.sanitizeProgress(progress);
+    const model = api.homeModel(items, progress, premium, cfg);
+
+    // Main step. While the questions load, show the first step disabled.
+    const next = ready ? model.next : { kind: "lesson", level: "beginner", lesson: { id: "beginner-1", index: 0 } };
+    const name = levelName(next.level);
+    let mainAttrs = 'data-action="open-levels" data-levels-query="start=certificate"';
+    let mainLabel = tx("homeCertificateCta");
+    if (next.kind === "lesson") {
+      mainAttrs = `data-action="open-levels" data-levels-query="start=lesson&amp;lesson=${next.lesson.id}"`;
+      mainLabel = model.started
+        ? fillTemplate(tx("homeContinueTemplate"), { level: name, n: next.lesson.index + 1 })
+        : fillTemplate(tx("homeStartTemplate"), { level: name });
+    } else if (next.kind === "exam") {
+      mainAttrs = `data-action="open-levels" data-levels-query="start=exam&amp;level=${next.level}"`;
+      mainLabel = fillTemplate(tx("homeExamTemplate"), { level: name });
+    } else if (next.kind === "paid") {
+      mainAttrs = 'data-action="open-paywall"';
+      mainLabel = fillTemplate(tx("homeUnlockTemplate"), { level: name });
+    }
+
+    const current = ready ? model.levels.find((x) => x.current) : null;
+    const totalDone = model.levels.reduce((sum, x) => sum + x.done, 0);
+    const gained = ready ? newLessonsSinceLastVisit(totalDone) : 0;
+    const dots = current && current.total > 0 ? `
+    <div class="wt-home-dots" role="img" aria-label="${escapeHtml(fillTemplate(tx("dotsAriaTemplate"), { level: levelName(current.level), done: current.done, total: current.total }))}">
+      ${Array.from({ length: current.total }, (_, i) => `<span class="${i < current.done ? "is-done" : ""}"></span>`).join("")}
+    </div>` : "";
+
+    let balance = null;
+    if (!premium && typeof ui.storage?.getRunsBalance === "function") {
+      try { balance = Number(ui.storage.getRunsBalance()); } catch (_) { balance = null; }
+    }
+    const runsExhausted = !premium && Number.isFinite(balance) && balance <= 0;
+    const quick = runsExhausted ? "" :
+      `<button type="button" class="wt-btn wt-btn--secondary wt-quick" data-action="start-run"${ready ? "" : " disabled"}>${escapeHtml(tx("quickGameCta"))}</button>`;
+
+    let mistakes = "";
+    try {
+      const minWrong = clampInt(Number(cfg.mistakesOnly?.minWrongItemsToShowToggle), 1, 9999);
+      const count = Number(ui.storage?.getActiveMistakesCount?.() || 0);
+      const left = premium || Number(ui.storage?.getPracticeRunsRemaining?.() || 0) > 0;
+      const tpl = tx("practiceCtaTemplate");
+      if (runCompletes >= 1 && count >= minWrong && left && tpl) {
+        mistakes = `<div class="wt-home-links"><button type="button" class="wt-text-action" data-action="start-practice">${escapeHtml(fillTemplate(tpl, { count: String(count), pluralS: count > 1 ? "s" : "" }))}</button></div>`;
+      }
+    } catch (_) { /* no mistakes link */ }
+
+    const badges = ready ? api.badges(items, progress, cfg) : [];
+    const social = `
+      <div class="wt-social">
+        <button type="button" class="wt-social-btn" data-action="open-levels" data-levels-query="start=duel">${escapeHtml(tx("friendCta"))}<small>${escapeHtml(tx("friendSub"))}</small></button>
+        ${badges.length ? `<button type="button" class="wt-social-btn" data-action="open-levels" data-levels-query="start=badges">${escapeHtml(tx("badgesCta"))}<small>${escapeHtml(fillTemplate(tx("badgesSubTemplate"), { earned: badges.filter((b) => b.earned).length, total: badges.length }))}</small></button>` : ""}
+      </div>`;
+
+    // Today's 5: the series of days and a calendar reminder.
+    let habit = { streak: 0, doneToday: false };
+    try {
+      const d = new Date();
+      const pad = (v) => String(v).padStart(2, "0");
+      const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      habit = window.WT_DailyHabit?.read(`${cfg.storage?.storageKey}:daily-habit`, day) || habit;
+    } catch (_) { /* silent */ }
+    const n = String(clampInt(habit.streak, 0, 9999));
+    const hasStreak = Number(n) > 0;
+    const line = habit.doneToday
+      ? fillTemplate(tx("dailyCardDoneTemplate"), { n })
+      : (hasStreak ? fillTemplate(tx("dailyCardStreakTemplate"), { n }) : tx("dailyCardBody"));
+    const daily = `
+    <section class="wt-daily-card${habit.doneToday ? " is-done" : ""}" aria-labelledby="wt-daily-card-title">
+      <div class="wt-daily-card__head">
+        <h2 class="wt-daily-card__title" id="wt-daily-card-title">${escapeHtml(tx("dailyCardTitle"))}</h2>
+        ${hasStreak ? `<span class="wt-daily-card__streak" aria-label="${escapeHtml(fillTemplate(tx("dailyCardStreakAria"), { n }))}">${escapeHtml(fillTemplate(tx("dailyCardStreakBadge"), { n }))}</span>` : ""}
+      </div>
+      <p class="wt-daily-card__line">${escapeHtml(line)}</p>
+      <div class="wt-daily-card__actions">
+        <button type="button" class="wt-btn ${habit.doneToday ? "wt-btn--ghost" : "wt-btn--secondary"} wt-daily-card__cta" data-action="open-levels" data-levels-query="start=daily">${escapeHtml(habit.doneToday ? tx("dailyCardReviewCta") : tx("dailyCardCta"))}</button>
+        <a class="wt-text-action wt-daily-card__remind" href="./reminder.ics">${escapeHtml(tx("dailyReminderCta"))}</a>
+      </div>
+      ${hasStreak ? `<p class="wt-daily-card__note">${escapeHtml(tx("dailyCardForgiveNote"))}</p>` : ""}
+    </section>`;
+
+    const road = model.levels.map((x, i) => {
+      const open = api.lessonAccess(x.level, 0, progress, premium) === "open";
+      let status = fillTemplate(tx("roadLessonsTemplate"), { done: x.done, total: x.total });
+      if (ready && x.passed) status = fillTemplate(tx("roadPassedTemplate"), { score: x.best, size: S.examSize });
+      else if (x.done === 0 && i === 0) status = tx("roadFree");
+      else if (x.done === 0 && !premium) status = tx("roadFirstLessonFree");
+      const cls = ["wt-road__item", x.passed ? "is-passed" : "", x.current ? "is-current" : "", open ? "" : "is-locked"].filter(Boolean).join(" ");
+      return `
+        <li class="${cls}">
+          <button type="button" class="wt-road__step" data-action="open-levels" data-levels-query="level=${x.level}"${x.current ? ' aria-current="step"' : ""}>
+            <span class="wt-road__mark" aria-hidden="true">${i + 1}</span>
+            <span class="wt-road__name">${escapeHtml(levelName(x.level))}</span>
+            <span class="wt-road__status">${escapeHtml(status)}</span>
+          </button>
+        </li>`;
+    }).join("");
+
+    const offer = (!premium && next.kind !== "paid") ? `
+      <div class="wt-road-offer">
+        <p class="wt-muted wt-m-0">${escapeHtml(tx("offerLine"))}</p>
+        <button type="button" class="wt-text-action" data-action="open-paywall">${escapeHtml(tx("offerCta"))}</button>
+      </div>` : "";
+
+    let leaderboard = "";
+    try {
+      if (runCompletes >= 1 && typeof window.WT_UI_Leaderboard?.renderLandingCard === "function") {
+        leaderboard = window.WT_UI_Leaderboard.renderLandingCard(ui, { escapeHtml });
+      }
+    } catch (_) { /* silent */ }
+
+    // The page can be drawn again while the sheet is open: open it again.
+    if (typeof document !== "undefined" && document.querySelector?.("#wt-more:popover-open")) {
+      setTimeout(() => document.getElementById("wt-more")?.showPopover?.(), 0);
+    }
+
+    return `
+  <div class="wt-card wt-card--landing wt-card--levels-home">
+${ctx.headerHtml}
+    <h1 class="wt-home-title">${escapeHtml(tx("homeTitle"))}</h1>
+    ${gained > 0 ? `<p class="wt-home-cheer" role="status">${escapeHtml(tx("homeCheer"))}</p>` : ""}
+    ${model.started ? "" : `<p class="wt-sub wt-home-lead">${escapeHtml(tx("homeLead"))}</p>`}
+    ${dots}
+    <div class="wt-actions wt-actions--landing">
+      <button type="button" class="wt-btn wt-home-main wt-btn--primary" ${mainAttrs}${ready ? "" : " disabled"}>${escapeHtml(mainLabel)}</button>
+    </div>
+    ${ctx.urgencyHtml}
+    <button type="button" class="wt-more-toggle" popovertarget="wt-more">${escapeHtml(tx("moreChoices"))}</button>
+
+    <div id="wt-more" class="wt-more" popover aria-labelledby="wt-more-title">
+      <div class="wt-more__head">
+        <h2 id="wt-more-title">${escapeHtml(tx("moreChoices"))}</h2>
+        <button type="button" class="wt-more__close" popovertarget="wt-more" popovertargetaction="hide" aria-label="${escapeHtml(tx("moreClose"))}">&times;</button>
+      </div>
+      ${quick}
+      ${social}
+      ${mistakes}
+      ${daily}
+      <ol class="wt-road" aria-label="${escapeHtml(tx("roadAria"))}">${road}
+      </ol>
+      ${offer}
+      ${leaderboard}
+      ${ctx.newsletterHtml}
+    </div>
+    ${ctx.postCompletionHtml}
+  </div>
+`;
+  }
+
   UI.prototype._renderLanding = function () {
     const w = this.wording || {};
     const landing = w.landing || {};
@@ -7493,6 +7693,21 @@ void function () {
     </div>
   </div>
 `;
+
+    // The one-shot post-paywall variant keeps the classic home below.
+    if (!isPostPaywallVariant) {
+      let seenCount = 0;
+      try { seenCount = (this.storage?.getSeenItemIds?.() || []).length; } catch (_) { seenCount = 0; }
+      const levelsHome = renderLevelsHome(this, {
+        premium,
+        runCompletes,
+        headerHtml: landingHeaderRowHtml,
+        urgencyHtml: landingUrgencyHtml,
+        postCompletionHtml,
+        newsletterHtml: (!postCompletionHtml && seenCount >= 5) ? buildNewsletterCard(this, "landing") : ""
+      });
+      if (levelsHome) return levelsHome;
+    }
 
     return `
   <div class="wt-card wt-card--landing">

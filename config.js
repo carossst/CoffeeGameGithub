@@ -44,7 +44,7 @@
   window.WT_CONFIG = {
 
     // Product version (UI display, logs)
-    version: "3.16.5",
+    version: "3.17.0",
 
     // Storage schema version (localStorage).
     // Change ONLY if you accept a migration/wipe.
@@ -110,6 +110,22 @@
         1: [1, 11, 13, 131, 17, 22, 52, 21, 92, 29],
         2: [116, 157, 2, 101, 133, 68, 139, 87, 54, 7, 134, 44]
       }
+    },
+
+    // Levels path (/levels/ page, levels-logic.js + levels.js), same model as the rules quiz.
+    // - Beginner is free; Intermediate and Advanced give their first lesson free.
+    // - The other lessons and their exams need Full access (the existing one-time unlock).
+    // - A level opens once the previous exam is passed. Progress has its own key.
+    levelsPath: {
+      enabled: true,
+      pageUrl: "./levels/index.html",
+      lessonSize: 8,
+      lessonPassRatio: 0.7,
+      examSize: 20,
+      passRatio: 0.8,
+      maxSameAnswerInARow: 2,
+      progressStorageKey: "bf_levels_v1",
+      paywallUrl: "../?wt-open=paywall"
     },
 
     // Practice mode (Mistakes only)
@@ -630,6 +646,96 @@
   // If it reinforces flow and continuity -> valid.
   // If it sounds aggressive, ego-heavy, technical, or like "play for streaks" -> reject.
   window.WT_WORDING = {
+    // Levels page (/levels/) and friend challenge (v3.17.0).
+    levelsPath: {
+      loading: "Loading questions...",
+      loadError: "The questions could not load. Check your connection and reload the page.",
+      levelName: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
+      countTemplate: "{done} of {total} lessons passed",
+      bestTemplate: "Best exam: {score}/{size}",
+      lessonsLabel: "Lessons",
+      lessonTemplate: "Lesson {n}: {theme}",
+      lessonTitleTemplate: "{level}, lesson {n}",
+      lessonDoneTemplate: "Passed {score}/{total}",
+      lessonResume: "Resume",
+      passedPill: "Passed",
+      freePill: "Free",
+      firstLessonFreePill: "First lesson free",
+      lockedPremiumPill: "Full access",
+      lockedPreviousPill: "After the previous exam",
+      lockedPreviousTemplate: "Pass the {previous} exam to open the exam.",
+      unlockCta: "Unlock with Full access",
+      examCta: "Take the exam",
+      examTitleTemplate: "{level} exam",
+      examNoFeedback: "Your answers and the explanations come at the end.",
+      progressTemplate: "{current} of {total}",
+      rightLabel: "Right",
+      wrongLabel: "Not quite",
+      trueVerdict: "It is true.",
+      falseVerdict: "It is false.",
+      nextLabel: "Next",
+      finishLabel: "See my score",
+      backLabel: "Back to levels",
+      lessonPassedTitle: "One more lesson. Well done.",
+      lessonNeedTemplate: "You need {pass} out of {size} to pass this lesson.",
+      retryLesson: "Play this lesson again",
+      nextLessonTemplate: "{level}, lesson {n}",
+      nextExamTemplate: "Take the {level} exam",
+      passedTitle: "You passed!",
+      notPassedTitle: "Not yet",
+      notPassedTemplate: "You need {pass} out of {size} to pass. Review what you missed and try again.",
+      retryExam: "Try the exam again",
+      reviewTitle: "To review",
+      extrasTitle: "More to play",
+      dailyCta: "Today's 5",
+      dailyTitle: "Today's 5",
+      dailyStreakTemplate: "{n}-day streak. Missing one day a week keeps it.",
+      dailyFirstScoreTemplate: "Your first score today, {score}/{total}, is the one you share.",
+      dailyTomorrow: "Come back tomorrow for five new questions.",
+      dailyShareCta: "Share my score",
+      dailyCopyCta: "Copy result",
+      dailyReminderCta: "Daily reminder in my calendar",
+      dailyShareTemplate: "Brew or False · {day} · {score}/{total}\nTry today's five coffee questions: {url}",
+      duelTitle: "Friend challenge",
+      duelCta: "Challenge a friend",
+      duelTargetTemplate: "Score to beat: {score}/{total}",
+      duelIntro: "Same five questions, in the same order. No signup, and your first try counts.",
+      duelAccept: "Accept the challenge",
+      duelWon: "You win!",
+      duelTie: "It's a tie!",
+      duelLost: "Your friend wins",
+      duelScoresTemplate: "You {mine} · Your friend {other}",
+      duelSend: "Send the challenge",
+      duelCopy: "Copy the link",
+      duelReply: "Send my result",
+      duelReplyCopy: "Copy my result",
+      duelAgain: "New five questions",
+      duelBackCta: "Challenge them back",
+      duelSentNote: "Send the link to a friend: they get the same five.",
+      duelMessageTemplate: "I got {score}/{total} on five coffee questions. Same five for you, can you beat it? {url}",
+      duelReplyTemplate: "I got {mine}/{total} on your Brew or False challenge (you got {other}/{total}). {url}",
+      duelOwn: "This is your own challenge. Send it to a friend.",
+      duelFirstKept: "You already played these five. Your first score counts.",
+      duelInvalid: "This challenge link does not work. You can start a new one below.",
+      badgesCtaTemplate: "My badges {earned} / {total}",
+      badgesTitleTemplate: "My badges: {earned} / {total}",
+      badgesIntro: "Answer {n} different questions of a theme right to earn its badge.",
+      badgeEarned: "Earned",
+      certificateCta: "See my certificate",
+      certificateTitle: "Certificate",
+      certificateHeading: "Brew or False",
+      certificateLine: "Coffee, all three levels passed",
+      certificateDateTemplate: "Passed on {date}",
+      certificateNameLabel: "Name on the certificate (optional, kept on this device)",
+      certificateNamePlaceholder: "Your name",
+      certificateDisclaimer: "A Brew or False game certificate, not a professional coffee qualification.",
+      certificateShareCta: "Share my result",
+      certificateShareTemplate: "I passed all three coffee levels on Brew or False. Try it: {url}",
+      printCta: "Print or save as PDF",
+      shareCopied: "Copied. Paste it wherever you like.",
+      copyManually: "Select and copy:"
+    },
+
     // Public leaderboard (see leaderboard-worker/README.md + leaderboard.js).
     leaderboard: {
       cardTitle: "THIS WEEK",
@@ -671,8 +777,8 @@
     },
 
     brand: {
-      creatorLine: "Carole, creator of Brew or False 🇫🇷",
-      creatorLineHtml: "An indie game by Studio 2034.<br>Created by <a href=\"./press.html\">Carole</a>. 🇫🇷"
+      creatorLine: "Carole, creator of Brew or False",
+      creatorLineHtml: "An indie game by Studio 2034.<br>Created by <a href=\"./press.html\">Carole</a>."
     },
 
     system: {
@@ -687,7 +793,7 @@
       versionPrefix: "",
 
       loadingTitle: "Loading Brew or False...",
-      loadingIcon: "☕",
+      loadingIcon: "",
       loadingHint: "Preparing your coffee quiz",
       loadingSlowHint: "Still loading... Check your connection if this takes too long.",
       updateAvailable: "New version available.",
@@ -748,7 +854,7 @@
       ctaDownload: "Download code (.txt)",
       shortcutHint: "In the game: How to play -> Use a device unlock code.",
 
-      thankYouLine: "Thank you for supporting an independent game 🇫🇷",
+      thankYouLine: "Thank you for supporting an independent game.",
       supportLabel: "Need help?",
 
       copyCta: "Copy code",
@@ -763,6 +869,40 @@
 
     },
     landing: {
+      // v3.17.0: levels-first home with one button, the rest in a sheet.
+      homeTitle: "Coffee in 3 levels",
+      homeLead: "Short true or false lessons, one exam per level, then your certificate.",
+      homeStartTemplate: "Start the {level} level",
+      homeContinueTemplate: "Continue: {level}, lesson {n}",
+      homeExamTemplate: "Take the {level} exam",
+      homeUnlockTemplate: "Unlock the {level} level",
+      homeCertificateCta: "See my certificate",
+      homeCheer: "One more lesson. Well done.",
+      dotsAriaTemplate: "{level}: {done} of {total} lessons passed",
+      moreChoices: "More choices",
+      moreClose: "Close",
+      quickGameCta: "Quick game",
+      friendCta: "Challenge a friend",
+      friendSub: "Five questions to send",
+      badgesCta: "My badges",
+      badgesSubTemplate: "{earned} / {total}",
+      dailyCardTitle: "Today's 5",
+      dailyCardBody: "Five coffee questions a day, the same for everyone. Free.",
+      dailyCardStreakTemplate: "{n}-day streak. Play today to keep it.",
+      dailyCardDoneTemplate: "Done for today. {n}-day streak. New questions tomorrow.",
+      dailyCardStreakBadge: "{n} d",
+      dailyCardStreakAria: "{n}-day streak",
+      dailyCardCta: "Play today's 5",
+      dailyCardReviewCta: "Play them again",
+      dailyCardForgiveNote: "Missing one day a week keeps your streak.",
+      dailyReminderCta: "Daily reminder in my calendar",
+      roadAria: "Your 3 levels",
+      roadPassedTemplate: "Passed · {score}/{size}",
+      roadLessonsTemplate: "{done}/{total} lessons",
+      roadFree: "Free",
+      roadFirstLessonFree: "First lesson free",
+      offerLine: "The Beginner level and the first lesson of the next two are free. All lessons, exams and your certificate come with Full access.",
+      offerCta: "See Full access",
       title: "Brew or False",
       tagline: "**Think you know coffee? Prove it.**",
       subtitle: "A fast true-or-false coffee game.\nQuestions about drinks, brewing, beans, and myths.",
@@ -1363,6 +1503,7 @@
       trustTitle: "Simple unlock",
 
       valueBullets: [
+        "**All 3 levels**, their exams and your certificate",
         "**All 200 coffee questions**",
         "**Explanations after every answer**",
         "**Mistakes Mode** to fix what you missed",
@@ -1560,10 +1701,10 @@ Think you'd get it right?
       teaserTrap: "Looks obvious... until it isn't.",
       teaserTrue: "Sometimes the obvious answer is right.",
       funFactTemplatesTrap: [
-        `"{termEn}" True or false? 🤔`
+        `"{termEn}" True or false?`
       ],
       funFactTemplatesTrue: [
-        `"{termEn}" True or false? 🤔`
+        `"{termEn}" True or false?`
       ],
 
 

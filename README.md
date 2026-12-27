@@ -7,6 +7,8 @@ Static coffee quiz game and installable PWA.
 ## Product Summary
 
 - `200` coffee questions from [content.json](./content.json)
+- Three levels on [`/levels/`](./levels/index.html): short lessons, exams and a certificate. Beginner is free; the next levels give their first lesson free
+- Today's 5 (same for everyone each day), a five-question friend challenge carried in the link, and one badge per theme
 - Main game with `3` mistakes allowed
 - `2` free games, then premium upsell
 - Curated opening for the first 2 free games (see `WT_CONFIG.curatedFreeRuns`)
@@ -22,6 +24,7 @@ Static coffee quiz game and installable PWA.
 - [config.js](./config.js): single source of truth for product config, wording, routing, limits, identity, curated openings, leaderboard config
 - [content.json](./content.json): question bank
 - [ui.js](./ui.js): rendering, screen routing, CTA logic, modals
+- [levels-logic.js](./levels-logic.js) + [levels.js](./levels.js): levels, lessons, exams, today's 5, friend challenge, badges
 - [game.js](./game.js): game mechanics (deck build, curated openings, answer de-clustering)
 - [storage.js](./storage.js): local storage, counters, progression, leaderboard profile, analytics payload
 - [analytics.js](./analytics.js): GoatCounter funnel tracking (landing / run / paywall / checkout / success)

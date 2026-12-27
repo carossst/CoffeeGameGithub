@@ -61,6 +61,10 @@ const ASSETS_TO_CACHE = [
   "./email.js",
   "./footer.js",
   "./main.js",
+  "./levels/index.html",
+  "./levels.js",
+  "./levels-logic.js",
+  "./daily-habit.js",
   "./icons.js",
   "./content.json",
   "./manifest.json",
@@ -227,6 +231,9 @@ function isNetworkFirstAppShellRequest(req, url) {
     path === "/footer.js" ||
     path === "/main.js" ||
     path === "/icons.js" ||
+    path === "/levels.js" ||
+    path === "/levels-logic.js" ||
+    path === "/daily-habit.js" ||
     path === "/manifest.json"
   ) {
     return true;
