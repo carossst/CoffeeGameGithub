@@ -1532,9 +1532,8 @@ void function () {
           // Lessons, exams, today's 5, friend challenge and badges live on /levels/.
           const levelsUrl = String(self.config?.levelsPath?.pageUrl || "").trim();
           if (!levelsUrl) break;
-          const source = event && event.target && event.target.closest
-            ? event.target.closest("[data-levels-query]")
-            : null;
+          // The tapped home button says which lesson or screen to open.
+          const source = self._lastActionEl;
           const query = source ? String(source.getAttribute("data-levels-query") || "").trim() : "";
           window.location.href = /^[a-z0-9=&-]+$/i.test(query) ? `${levelsUrl}?${query}` : levelsUrl;
           break;
@@ -1982,6 +1981,7 @@ void function () {
         const action = String(btn.getAttribute("data-action") || "").trim();
         if (!action) return false;
         e.preventDefault();
+        self._lastActionEl = btn;
         dispatchAction(action);
         return true;
       };
