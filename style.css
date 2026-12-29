@@ -5433,7 +5433,14 @@ body.wt-lv-in-session .wt-lv-footnote {
 @keyframes wt-sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
 /* Coffee levels (v3.17.0). */
-.wt-lv-lessons summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.wt-lv-lessons summary { min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+/* display:flex removes the native disclosure marker: draw a chevron so the lessons look tappable */
+.wt-lv-lessons summary::-webkit-details-marker { display: none; }
+.wt-lv-lessons summary::before {
+  content: ""; width: 8px; height: 8px; flex: none; margin: 0 2px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg);
+}
+.wt-lv-lessons[open] summary::before { transform: rotate(45deg); }
 .wt-lv-lessons ol { list-style: none; margin: 0 0 var(--gap-3); padding: 0; }
 .wt-lv-lesson {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; box-sizing: border-box;
